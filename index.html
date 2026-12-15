@@ -390,5 +390,11 @@ fetch('order.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
 
 
 
+<script>(()=>{const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType))||!('IntersectionObserver'in window))return;
+const W=u=>+(u.match(/-(\d+)\.\w+$/)||[0,0])[1],up=i=>{const u=i.currentSrc;if(!u||i.up)return;const r=i.getBoundingClientRect(),n=Math.max(r.width,r.height*i.naturalWidth/i.naturalHeight)*devicePixelRatio,w=W(u),t=n>w*1.02?(n>1050?1600:960):0;if(!t||t<=w)return;i.up=1;
+const h=u.replace(/-\d+\.(\w+)$/,'-'+t+'.$1'),x=new Image;x.src=h;x.decode().then(()=>{i.parentNode.querySelectorAll('source').forEach(s=>s.srcset=h.replace(/\w+$/,s.type.split('/')[1]));i.srcset=h},()=>{})},
+o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){o.unobserve(e.target);const i=e.target;i.complete?up(i):i.addEventListener('load',()=>up(i),{once:true})}}),{rootMargin:'100% 0px'}),
+go=()=>document.querySelectorAll('main picture img').forEach(i=>o.observe(i));
+addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(go,{timeout:1500}))})()</script>
 </body>
 </html>
