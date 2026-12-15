@@ -101,10 +101,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(-
   table,tr{break-inside:avoid}
   @page{margin:1.5cm}
 }
-dialog.lb{border:0;padding:0;background:#000e;max-width:none;max-height:none;width:100vw;height:100dvh;color:#fff}
-dialog.lb::backdrop{background:#000}
+dialog.lb{border:0;padding:0;background:#000;max-width:none;max-height:none;width:100vw;height:100dvh;color:#fff}
+dialog.lb::backdrop{background:none}
 dialog.lb .st{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:.5rem;padding:3rem 1rem 1rem}
-dialog.lb img{width:100%;height:calc(100dvh - 6rem);object-fit:contain}
+dialog.lb img{display:block;flex:none;object-fit:cover}
 dialog.lb button{position:absolute;background:#0008;color:#fff;border:0;font-size:2rem;width:48px;height:48px;border-radius:50%;cursor:pointer}
 dialog.lb .x{top:.5rem;right:.5rem}dialog.lb .p{left:.5rem;top:50%}dialog.lb .n{right:.5rem;top:50%}
 .gallery img,.intro figure img{cursor:zoom-in}
@@ -117,7 +117,6 @@ dialog.lb .bar{margin:0;font-size:.85rem;color:#ccc;text-align:center}dialog.lb 
 dialog.lb .zoom{top:.5rem;right:3.75rem;font-size:1.6rem}
 dialog.lb.idle button{opacity:0}dialog.lb.idle button:focus-visible{opacity:1}dialog.lb button{transition:opacity .2s}
 dialog.lb button:focus-visible{outline:3px solid #fff}
-::view-transition-group(*){animation-duration:.2s}
 @media (min-width:641px){.credits{table-layout:fixed}.credits th:nth-child(1),.credits td:nth-child(1){width:30%!important}.credits th:nth-child(2),.credits td:nth-child(2){width:40%!important}.credits th:nth-child(3),.credits td:nth-child(3){width:30%!important}}@media (max-width:640px){.credits th,.credits td{width:100%!important}}.credits .sep{display:none}@media (max-width:640px){.credits .sep{display:inline}.credits br.b{display:none}}</style>
 <meta name="description" content="Paweł Polanowski – aktor z Warszawy. Zdjęcia, warunki, doświadczenie na planie, szkolenie i kontakt castingowy.">
 <link rel="canonical" href="https://polanowski.ovh/">
@@ -310,18 +309,26 @@ an=(fn)=>{const a=getComputedStyle(im).transform;im.getAnimations().forEach(x=>x
 out=()=>an(()=>{z=1;tx=ty=0;set()}),
 set=()=>{im.style.transform=z>1?`translate(${tx}px,${ty}px) scale(${z})`:'';zb.textContent=z>1?'−':'+';zb.setAttribute('aria-label',z>1?'Pomniejsz':'Powiększ')},
 ctr=()=>[im.offsetLeft+im.offsetWidth/2,im.offsetTop+im.offsetHeight/2],
-zoomAt=(s,x,y)=>{const[cx,cy]=ctr();s=Math.min(4,Math.max(1,s));tx=s>1?(x-cx)*(1-s):0;ty=s>1?(y-cy)*(1-s):0;z=s;set()},
+zoomAt=(s,x,y)=>{const[cx,cy]=ctr();s=Math.min(4,Math.max(1,s));tx=s>1?(x-cx)*(1-s):0;ty=s>1?(y-cy)*(1-s):0;z=s;cl();set()},
 idle=()=>{d.classList.remove('idle');clearTimeout(tm);tm=setTimeout(()=>d.classList.add('idle'),2500)},
 vis=a=>{const r=a&&a.getBoundingClientRect();return r&&r.bottom>0&&r.top<innerHeight},
-vt=(from,to,fn)=>{if(!document.startViewTransition||RM.matches||!vis(from)||!vis(to)){fn();return}from.style.viewTransitionName='lbx';const f=()=>to.style.viewTransitionName='';document.startViewTransition(()=>{from.style.viewTransitionName='';to.style.viewTransitionName='lbx';fn()}).finished.then(f,f)},
-show=k=>{i=(k+L.length)%L.length;const a=L[i],u=max(a);d.classList.add('drag');z=1;tx=ty=0;set();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('drag')));im.src=a.currentSrc||a.src;im.alt=a.alt;ct.textContent=(i+1)+' / '+L.length;const c=a.closest('figure').querySelector('figcaption');cp.textContent=c?c.textContent:'';
+fit=()=>{const a=L[i];if(!a)return;const r=(a.naturalWidth||+a.getAttribute('width')||2)/(a.naturalHeight||+a.getAttribute('height')||3),w=Math.min(innerWidth-32,(innerHeight-96)*r);im.style.width=w+'px';im.style.height=w/r+'px'},
+geo=a=>{const r=a.getBoundingClientRect(),fw=im.offsetWidth,fh=im.offsetHeight,s=Math.max(r.width/fw,r.height/fh),x=r.left+r.width/2-(im.offsetLeft+fw/2),y=r.top+r.height/2-(im.offsetTop+fh/2);return{transform:`translate(${x}px,${y}px) scale(${s})`,clipPath:`inset(${(fh-r.height/s)/2}px ${(fw-r.width/s)/2}px)`}},
+ID={transform:'none',clipPath:'inset(0px 0px)'},E={duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'},
+morph=(a,o)=>{const ui=[...d.querySelectorAll('button,.bar')],bg=o?['#0000','#000']:['#000','#0000'],op=o?[0,1]:[1,0];let k;
+ if(RM.matches)k=[d.animate({opacity:op},{duration:150,fill:'both'})];
+ else{const g=geo(a),cur={transform:getComputedStyle(im).transform,clipPath:'inset(0px 0px)'};a.style.visibility='hidden';
+  k=[im.animate(o?[g,ID]:[cur,g],E),d.animate({backgroundColor:bg},E),...ui.map(u=>u.animate({opacity:op},E))]}
+ return Promise.all(k.map(x=>x.finished.catch(()=>{}))).then(()=>{a.style.visibility='';return()=>k.forEach(x=>x.cancel())})},
+cl=()=>{const w=im.offsetWidth*z,h=im.offsetHeight*z,[cx,cy]=ctr(),c=(v,t,s)=>{const lo=Math.min(s/2,v-s/2),hi=Math.max(s/2,v-s/2);return Math.min(hi,Math.max(lo,t))};tx=c(innerWidth,cx+tx,w)-cx;ty=c(innerHeight,cy+ty,h)-cy},
+show=k=>{i=(k+L.length)%L.length;const a=L[i],u=max(a);im.getAnimations().forEach(x=>x.cancel());fit();d.classList.add('drag');z=1;tx=ty=0;set();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('drag')));im.src=a.currentSrc||a.src;im.alt=a.alt;ct.textContent=(i+1)+' / '+L.length;const c=a.closest('figure').querySelector('figcaption');cp.textContent=c?c.textContent:'';
  const q=new Image();q.src=u;q.decode().then(()=>{if(L[i]===a)im.src=u},()=>{});
  clearTimeout(pre);pre=setTimeout(()=>[i+1,i-1,i+2].forEach(j=>{new Image().src=max(L[(j+L.length)%L.length])}),300)},
 go=k=>{show(k);history.replaceState(history.state,'','#foto-'+K(L[i]))},
 open=(a,push)=>{if(closing)return;list();const k=L.indexOf(a);if(k<0)return;if(push){history.pushState(null,'','#foto-'+K(a));pushed=true}
- vt(a,im,()=>{show(k);if(!d.open)d.showModal()});idle()},
+ const was=d.open;show(k);if(!was){d.showModal();morph(a,1).then(f=>f())}idle()},
 clean=()=>{if(/^#foto-/.test(location.hash)){if(pushed)history.back();else history.replaceState(null,'',location.pathname+location.search)}pushed=false},
-shut=()=>{if(d.open&&!closing){closing=true;clean();list();vt(im,L[i],()=>d.close())}},
+shut=()=>{if(d.open&&!closing){closing=true;clean();list();const a=L[i],r=a.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)a.scrollIntoView({block:'center'});morph(a,0).then(f=>{d.close();f()})}},
 sync=()=>{const m=location.hash.match(/^#foto-(.+)$/),a=m&&find(m[1]);if(a){if(!d.open)open(a,false);else if(L[i]!==a)show(L.indexOf(a))}else if(d.open){pushed=false;shut()}};
 d.addEventListener('cancel',e=>{e.preventDefault();shut()});
 d.addEventListener('close',()=>{z=1;set();clean();closing=false});
@@ -331,17 +338,17 @@ zb.onclick=()=>z>1?out():an(()=>zoomAt(2.5,...ctr()));
 d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('st'))shut()});
 d.addEventListener('mousemove',idle);
 let moved=0;im.addEventListener('click',e=>{if(Date.now()-tap<800||moved)return;z>1?out():an(()=>zoomAt(2.5,e.clientX,e.clientY))});
-im.addEventListener('mousedown',e=>{moved=0;if(z<=1)return;e.preventDefault();d.classList.add('drag');const x=e.clientX-tx,y=e.clientY-ty,sx=e.clientX,sy=e.clientY,mv=e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>5)moved=1;tx=e.clientX-x;ty=e.clientY-y;set()},up=()=>{d.classList.remove('drag');removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+im.addEventListener('mousedown',e=>{moved=0;if(z<=1)return;e.preventDefault();d.classList.add('drag');const x=e.clientX-tx,y=e.clientY-ty,sx=e.clientX,sy=e.clientY,mv=e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>5)moved=1;tx=e.clientX-x;ty=e.clientY-y;set()},up=()=>{d.classList.remove('drag');if(moved)an(()=>{cl();set()});removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
 addEventListener('keydown',e=>{if(!d.open)return;idle();if(e.key=='ArrowLeft')go(i-1);if(e.key=='ArrowRight')go(i+1)});
-addEventListener('popstate',sync);addEventListener('hashchange',sync);
+addEventListener('popstate',sync);addEventListener('resize',()=>{if(d.open&&!closing){fit();z=1;tx=ty=0;set()}});addEventListener('hashchange',sync);
 const P=t=>[...t].map(p=>[p.clientX,p.clientY]),dist=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),mid=p=>[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
 d.addEventListener('touchstart',e=>{idle();d.classList.add('drag');const p=P(e.touches);if(p.length==2)T={pinch:1,d:dist(p),z0:z,m0:mid(p),t0:[tx,ty]};else if(p.length==1&&!(T&&T.pinch))T={x:p[0][0],y:p[0][1],t0:[tx,ty],dx:0,dy:0}},{passive:true});
 d.addEventListener('touchmove',e=>{if(!T)return;const p=P(e.touches);
  if(T.pinch&&p.length==2){const[cx,cy]=ctr(),m=mid(p),s=Math.min(4,Math.max(1,T.z0*dist(p)/T.d)),r=s/T.z0;tx=m[0]-cx-r*(T.m0[0]-cx-T.t0[0]);ty=m[1]-cy-r*(T.m0[1]-cy-T.t0[1]);z=s;set()}
  else if(!T.pinch&&p.length==1){T.dx=p[0][0]-T.x;T.dy=p[0][1]-T.y;if(z>1){tx=T.t0[0]+T.dx;ty=T.t0[1]+T.dy;set()}else im.style.transform=`translate(${T.dx}px,${Math.abs(T.dy)>Math.abs(T.dx)?T.dy:0}px)`}},{passive:true});
 d.addEventListener('touchend',e=>{if(!T||e.touches.length)return;const t=T;T=null;d.classList.remove('drag');
- if(t.pinch){if(z<1.05)out();tap=Date.now();return}
- const ax=Math.abs(t.dx),ay=Math.abs(t.dy),n=Date.now(),dbl=ax<10&&ay<10&&e.target===im;if(z>1){if(dbl){out();tap=n}else if(ax<10&&ay<10)tap=n;return}an(set);
+ if(t.pinch){z<1.05?out():an(()=>{cl();set()});tap=Date.now();return}
+ const ax=Math.abs(t.dx),ay=Math.abs(t.dy),n=Date.now(),dbl=ax<10&&ay<10&&e.target===im;if(z>1){if(dbl){out();tap=n}else if(ax<10&&ay<10)tap=n;else an(()=>{cl();set()});return}an(set);
  if(ax>50&&ax>ay)go(i+(t.dx<0?1:-1));else if(t.dy>80&&ay>ax)shut()
  else if(ax<10&&ay<10){if(dbl){an(()=>zoomAt(2.5,t.x,t.y));tap=n}else tap=n}});
 if(/^#foto-/.test(location.hash))sync()})();
