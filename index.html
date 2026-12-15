@@ -109,7 +109,7 @@ dialog.lb button{position:absolute;display:grid;place-items:center;background:no
 dialog.lb button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #000a);transition:transform .15s}
 dialog.lb button:hover{opacity:1}dialog.lb button:active svg{transform:scale(.85)}
 dialog.lb .p svg,dialog.lb .n svg{width:32px;height:32px}
-dialog.lb .x{top:.25rem;right:.25rem}dialog.lb .p,dialog.lb .n{top:50%;margin-top:-40px;width:56px;height:80px}dialog.lb .p{left:0}dialog.lb .n{right:0}
+dialog.lb .x{top:1rem;right:1.25rem}html:has(dialog.lb[open]){overflow:hidden;scrollbar-gutter:stable}dialog.lb .p,dialog.lb .n{top:50%;margin-top:-40px;width:56px;height:80px}dialog.lb .p{left:0}dialog.lb .n{right:0}
 @media (hover:none){dialog.lb .p,dialog.lb .n{display:none}}
 .gallery img,.intro figure img{cursor:zoom-in}
 .tools{display:flex;flex-wrap:wrap;column-gap:var(--s1);margin:0;font-size:.95rem}
@@ -118,7 +118,7 @@ dialog.lb .x{top:.25rem;right:.25rem}dialog.lb .p,dialog.lb .n{top:50%;margin-to
 dialog.lb{overflow:hidden;touch-action:none}
 dialog.lb img{transform-origin:50% 50%}
 dialog.lb .bar{margin:0;font-size:.85rem;color:#ccc;text-align:center}dialog.lb .count{margin-right:1em;font-variant-numeric:tabular-nums}
-dialog.lb .zoom{top:.25rem;right:3.25rem}
+dialog.lb .zoom{top:1rem;right:4.5rem}
 dialog.lb.idle button{opacity:0}dialog.lb.idle button:focus-visible{opacity:1}dialog.lb button{transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){dialog.lb button svg{transition:none}}
 dialog.lb button:focus-visible{outline:3px solid #fff}
@@ -340,7 +340,7 @@ sync=()=>{const m=location.hash.match(/^#foto-(.+)$/),a=m&&find(m[1]);if(a){if(!
 d.addEventListener('cancel',e=>{e.preventDefault();shut()});
 d.addEventListener('close',()=>{z=1;set();clean();closing=false});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest(SEL);if(a)open(a,true)});
-d.querySelector('.x').onclick=shut;d.querySelector('.p').onclick=()=>slide(-1);d.querySelector('.n').onclick=()=>slide(1);
+d.querySelector('.x').onclick=shut;d.addEventListener('wheel',e=>e.preventDefault(),{passive:false});d.querySelector('.p').onclick=()=>slide(-1);d.querySelector('.n').onclick=()=>slide(1);
 zb.onclick=()=>z>1?out():an(()=>zoomAt(2.5,...ctr()));
 d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('st'))shut()});
 d.addEventListener('mousemove',idle);
