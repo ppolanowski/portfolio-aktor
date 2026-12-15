@@ -19,7 +19,7 @@ for(const width of (mode==='4g'?[360]:mode?[1280,360]:[360,1280,320,768,390])){
  const $=s=>p.locator(s),hero=$('.intro figure img').first(),dialog=$('dialog');
  await hero.click();await p.waitForSelector('dialog[open]');assert.equal(await $('.count').textContent(),'1 / 30');
  await p.waitForFunction(()=>document.querySelector('dialog img').src.endsWith('-max.jpg'));assert.match(p.url(),/#foto-pL1008178$/);
- await p.keyboard.press('ArrowRight');assert.equal(await $('.count').textContent(),'2 / 30');assert.match(p.url(),/#foto-p16$/);const link=p.url();
+ await p.keyboard.press('ArrowRight');await p.waitForTimeout(500);assert.equal(await $('.count').textContent(),'2 / 30');assert.match(p.url(),/#foto-p16$/);const link=p.url();
  await p.goBack();await p.waitForSelector('dialog[open]',{state:'hidden'});
  await $('#copy').click();assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/183 cm/);
  await $('#email').click();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'kontakt@polanowski.ovh');
@@ -27,7 +27,7 @@ for(const width of (mode==='4g'?[360]:mode?[1280,360]:[360,1280,320,768,390])){
  await p.keyboard.press('Escape');await p.waitForSelector('dialog[open]',{state:'hidden'});assert.equal(p.url(),url);
  if(mobile){await hero.tap();await p.waitForTimeout(300);
  const touch=(type,...points)=>c.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
- await touch('Start',[240,350]);await touch('Move',[70,350]);await touch('End');assert.equal(await $('.count').textContent(),'2 / 30');
+ await touch('Start',[240,350]);await touch('Move',[70,350]);await touch('End');await p.waitForTimeout(500);assert.equal(await $('.count').textContent(),'2 / 30');
  await touch('Start',[100,350],[200,350]);await touch('Move',[50,350],[250,350]);await touch('End');assert.match(await $('dialog img').evaluate(i=>i.style.transform),/scale\(2\)/);
  await $('.zoom').tap();await touch('Start',[180,300]);await touch('Move',[180,500]);await touch('End');await p.waitForSelector('dialog[open]',{state:'hidden'});
  }
