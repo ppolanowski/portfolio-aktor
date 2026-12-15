@@ -327,8 +327,8 @@ morph=(a,o)=>{const ui=[...d.querySelectorAll('button,.bar')],bg=o?['#0000','#00
  return Promise.all(k.map(x=>x.finished.catch(()=>{}))).then(()=>{a.style.visibility='';return()=>k.forEach(x=>x.cancel())})},
 cl=()=>{const w=im.offsetWidth*z,h=im.offsetHeight*z,[cx,cy]=ctr(),c=(v,t,s)=>{const lo=Math.min(s/2,v-s/2),hi=Math.max(s/2,v-s/2);return Math.min(hi,Math.max(lo,t))};tx=c(innerWidth,cx+tx,w)-cx;ty=c(innerHeight,cy+ty,h)-cy},
 show=k=>{i=(k+L.length)%L.length;const a=L[i],u=max(a);im.getAnimations().forEach(x=>x.cancel());fit();d.classList.add('drag');z=1;tx=ty=0;set();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('drag')));im.src=C[u]===1?u:a.currentSrc||a.src;im.alt=a.alt;ct.textContent=(i+1)+' / '+L.length;const c=a.closest('figure').querySelector('figcaption');cp.textContent=c?c.textContent:'';
- if(C[u]!==1)ld(u).then(()=>{if(L[i]===a)im.src=u});
- clearTimeout(pre);pre=setTimeout(()=>[i+1,i-1,i+2,i-2].forEach(j=>ld(max(L[(j+L.length)%L.length]))),0)},
+ Promise.resolve(window.MO).then(()=>{if(L[i]!==a)return;if(C[u]!==1)ld(u).then(()=>{if(L[i]===a)im.src=u});
+ clearTimeout(pre);pre=setTimeout(()=>[i+1,i-1,i+2,i-2].forEach(j=>ld(max(L[(j+L.length)%L.length]))),0)})},
 ld=u=>C[u]&&C[u]!==1?C[u]:C[u]===1?Promise.resolve():(C[u]=(()=>{const q=new Image();q.src=u;return q.decode().then(()=>{C[u]=1},()=>{delete C[u]})})()),
 go=k=>{show(k);history.replaceState(history.state,'','#foto-'+K(L[i]))},
 prep=s=>{const a=L[(i+s+L.length)%L.length],r=im.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=(a.naturalWidth||+a.getAttribute('width')||2)/(a.naturalHeight||+a.getAttribute('height')||3),w=Math.min(innerWidth-32,(innerHeight-96)*q),h=w/q;bk.getAnimations().forEach(x=>x.cancel());bk.src=C[max(a)]===1?max(a):a.currentSrc||a.src;Object.assign(bk.style,{width:w+'px',height:h+'px',left:cx-w/2+'px',top:cy-h/2+'px',opacity:0,transform:`scale(${bk.k=Math.min(1,r.width/w,r.height/h)*.7})`});bk.s=s},
@@ -339,7 +339,7 @@ slide=(s,x0=0,v=0)=>{if(busy)return;if(RM.matches||!d.open||L.length<2){go(i+s);
  const k=[im.animate([{transform:`translateX(${x0}px)`},{transform:`translateX(${D}px)`}],{duration:t,easing:x0?E:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}),bk.animate([{opacity:.15+.85*p0,transform:`scale(${bk.k+(1-bk.k)*p0})`},{opacity:1,transform:'none'}],{duration:t,easing:x0?E:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})];
  Promise.all(k.map(x=>x.finished.catch(()=>{}))).then(()=>{im.src=bk.src;return im.decode().catch(()=>{})}).then(()=>{go(i+s);bk.getAnimations().forEach(x=>x.cancel());bh();busy=0})},
 open=(a,push)=>{if(closing)return;list();const k=L.indexOf(a);if(k<0)return;if(push){history.pushState(null,'','#foto-'+K(a));pushed=true}
- const was=d.open;show(k);if(!was){d.showModal();morph(a,1).then(f=>f())}idle()},
+ const was=d.open;let R;if(!was){if(window.MO)return;window.MO=new Promise(r=>R=r)}show(k);if(!was)Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,250))]).then(()=>{d.showModal();return morph(a,1)}).then(f=>{f();window.MO=null;R()});idle()},
 clean=()=>{if(/^#foto-/.test(location.hash)){if(pushed)history.back();else history.replaceState(null,'',location.pathname+location.search)}pushed=false},
 shut=()=>{if(d.open&&!closing){closing=true;clean();list();const a=L[i],r=a.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)a.scrollIntoView({block:'center'});morph(a,0).then(f=>{d.close();f()})}},
 sync=()=>{const m=location.hash.match(/^#foto-(.+)$/),a=m&&find(m[1]);if(a){if(!d.open)open(a,false);else if(L[i]!==a)show(L.indexOf(a))}else if(d.open){pushed=false;shut()}};
