@@ -12,7 +12,13 @@ for(const width of [390,576,1366]){
  await p.evaluate(()=>{window.pos=()=>new DOMMatrix(getComputedStyle(document.querySelector('dialog .st img')).transform).m41;document.addEventListener('touchstart',()=>window.before=pos(),true)});
  await swipe(1);await p.waitForTimeout(35);await touch('touchStart',width*.25);
  const [before,held]=await p.evaluate(()=>[window.before,pos()]);console.log('catch',width,before,held);assert.ok(before<0&&Math.abs(before-held)<1);
- await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>pos()),held);
+  const checkBars=async()=>assert.equal(await p.evaluate(()=>{
+ const bars=[...document.querySelectorAll('dialog .bar')],photos=[...document.querySelectorAll('.intro img,.gallery img')];
+ return bars.length===2&&bars.every((bar,i)=>{
+ const img=document.querySelector(i?'dialog .bk':'dialog .st img'),a=img.getBoundingClientRect(),b=bar.getBoundingClientRect();
+ return Math.abs(a.left+a.width/2-b.left-b.width/2)<1&&Math.abs(b.top-a.bottom-8)<1&&bar.querySelector('.cap').textContent===photos[i].closest('figure').querySelector('figcaption').textContent&&bar.querySelector('.count').textContent===`${i+1} / ${photos.length}`
+ })}),true);
+ await checkBars();await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>pos()),held);
  await touch('touchMove',width*.35);assert.ok(Math.abs(await p.evaluate(()=>pos())-held-width*.1)<1);
  await touch('touchMove',width*.25-held);await p.waitForTimeout(150);await touch('touchEnd');await p.waitForTimeout(750);assert.equal(new URL(p.url()).hash,'#foto-'+photos[0]);
  for(const [seq,index] of [[[1,1],2],[[1,-1],2],[[-1,-1],0]]){
