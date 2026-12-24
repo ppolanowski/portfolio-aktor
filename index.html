@@ -308,6 +308,9 @@ dialog.lb button:focus-visible{outline:3px solid #fff}
 <script>
 (()=>{const d=document.querySelector('dialog.lb'),bk=d.querySelector('.bk'),im=d.querySelector('.st img'),cp=d.querySelector('.cap'),ct=d.querySelector('.count'),zb=d.querySelector('.zoom'),SEL='.intro figure img,.gallery img',RM=matchMedia('(prefers-reduced-motion:reduce)');
 let C={},busy=0,offset=0,goal=0,L=[],i=0,pushed=false,closing=false,z=1,tx=0,ty=0,tm,pre,T=null,tap=0;
+const bar=cp.parentElement,neighbor=bar.cloneNode(true);
+neighbor.setAttribute('aria-hidden','true');neighbor.hidden=true;d.append(neighbor);
+Object.assign(neighbor.style,{position:'fixed',width:'calc(100% - 2rem)',left:'1rem',pointerEvents:'none'});
 const K=a=>a.getAttribute('src').match(/img\/(.+)-480/)[1],list=()=>L=[...document.querySelectorAll(SEL)],max=a=>'img/'+K(a)+'-max.jpg',
 find=k=>list().find(a=>K(a)===k),
 an=(fn)=>{const a=getComputedStyle(im).transform;im.getAnimations().forEach(x=>x.cancel());fn();const b=im.style.transform||'none';if(!RM.matches&&a!==b)im.animate([{transform:a},{transform:b}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})},
@@ -331,17 +334,20 @@ show=k=>{i=(k+L.length)%L.length;const a=L[i],u=max(a);im.getAnimations().forEac
  clearTimeout(pre);pre=setTimeout(()=>[i+1,i-1,i+2,i-2].forEach(j=>ld(max(L[(j+L.length)%L.length]))),0)})},
 ld=u=>C[u]&&C[u]!==1?C[u]:C[u]===1?Promise.resolve():(C[u]=(()=>{const q=new Image();q.src=u;return q.decode().then(()=>{C[u]=1},()=>{delete C[u]})})()),
 go=k=>{show(k);history.replaceState(history.state,'','#foto-'+K(L[i]))},
-prep=s=>{const a=L[(i+s+L.length)%L.length],r=im.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=(a.naturalWidth||+a.getAttribute('width')||2)/(a.naturalHeight||+a.getAttribute('height')||3),w=Math.min(innerWidth-32,(innerHeight-96)*q),h=w/q;bk.getAnimations().forEach(x=>x.cancel());bk.src=C[max(a)]===1?max(a):a.currentSrc||a.src;Object.assign(bk.style,{width:w+'px',height:h+'px',left:cx-w/2+'px',top:cy-h/2+'px',opacity:0,transform:`scale(${bk.k=Math.min(1,r.width/w,r.height/h)*.7})`});bk.s=s},
+prep=s=>{const a=L[(i+s+L.length)%L.length],r=im.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=(a.naturalWidth||+a.getAttribute('width')||2)/(a.naturalHeight||+a.getAttribute('height')||3),w=Math.min(innerWidth-32,(innerHeight-96)*q),h=w/q;bk.getAnimations().forEach(x=>x.cancel());bk.src=C[max(a)]===1?max(a):a.currentSrc||a.src;Object.assign(bk.style,{width:w+'px',height:h+'px',left:cx-w/2+'px',top:cy-h/2+'px',opacity:0,transform:`scale(${bk.k=Math.min(1,r.width/w,r.height/h)*.7})`});bk.s=s;
+ neighbor.querySelector('.count').textContent=((i+s+L.length)%L.length+1)+' / '+L.length;
+ neighbor.querySelector('.cap').textContent=a.closest('figure').querySelector('figcaption')?.textContent||'';
+ neighbor.style.top=`calc(${cy+h/2}px + .5rem)`},
 
-bh=()=>{bk.s=0;bk.style.opacity=0},
+bh=()=>{bk.s=0;bk.style.opacity=0;bar.style.transform='';neighbor.hidden=true},
 // Continuous horizontal track. Rebase by one screen only at a full crossing.
 paint=x=>{
  const w=innerWidth;
  while(Math.abs(x)>=w){const step=-Math.sign(x);go(i+step);goal-=step;x+=step*w;bh()}
  offset=x;const side=-Math.sign(x);
  if(side&&bk.s!==side){im.style.transform='';prep(side)}
- im.style.transform=`translateX(${x}px)`;
- bk.style.opacity=side?1:0;bk.style.transform=`translateX(${x+side*w}px)`
+ bar.style.transform=im.style.transform=`translateX(${x}px)`;
+ neighbor.hidden=!side;bk.style.opacity=side?1:0;neighbor.style.transform=bk.style.transform=`translateX(${x+side*w}px)`
 },
 settle=(target,v=0)=>{
  goal=target;cancelAnimationFrame(busy);
